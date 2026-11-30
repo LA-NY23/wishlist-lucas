@@ -55,6 +55,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 :root[data-theme=dark] .by{color:#ff8a9a}
 .dr{display:flex;align-items:center;gap:8px}
 button.undo{min-height:30px;padding:2px 10px;font-size:13px;font-weight:600;background:transparent!important;color:#b3122a!important;border:1.5px solid #b3122a;border-radius:8px}
+button.fill{background:transparent!important;color:var(--ok)!important;border:2px solid var(--ok);min-height:40px;font-size:14px;align-self:flex-start}
 .or{text-align:center;font-size:13px;color:var(--soft);margin:6px 0 2px}
 .price.sm{font-size:22px}
 .note{font-size:14px;background:var(--okbg);padding:10px 12px;border-radius:10px}
@@ -153,7 +154,7 @@ const GIFTS=[
  {id:"ugg",name:"Chaussons UGG Tasman II homme, marron (Chestnut) — pointure 43",price:"97,90 €",ship:"Promo Black Friday (au lieu de 139,95 €)",shop:"Sarenza",url:"https://www.sarenza.com/search?q=ugg%20tasman%20homme",img:"ugg.jpg"},
  {id:"chargeur",name:"Adaptateur secteur Apple USB-C 20 W",price:"19,00 €",ship:"Livraison gratuite",shop:"Apple (site officiel)",url:"https://www.apple.com/fr/shop/product/MHJE3ZM/A/adaptateur-secteur-usb-c-20-w",img:"chargeur.jpg"},
  {id:"cable",name:"Câble Apple USB-C vers Lightning (1 m)",price:"19,00 €",ship:"Livraison gratuite",shop:"Apple (site officiel)",url:"https://www.apple.com/fr/search/cable-usb-c-vers-lightning?src=globalnav",img:"cable.jpg"},
- {id:"oralb",name:"Brosse à dents électrique Oral-B iO 3, Léopard noir",price:"49,99 €",ship:"Promo Black Friday (au lieu de 99,99 €)",shop:"Darty",url:"https://www.darty.com/nav/recherche?text=oral%20b%20io%203%20leopard",img:"oralb.jpg"},
+ {id:"oralb",name:"Brosse à dents électrique Oral-B iO 3 — noire de préférence",price:"89,90 €",hint:"Bien le modèle iO 3 (pas iO 2 ni iO 4), en noir de préférence. La version Léopard de la photo est en rupture chez Darty ; tout autre site sûr convient.",shop:"Notino (iO 3 Matte Black)",url:"https://www.notino.fr/-/pd/ORB03897",img:"oralb.jpg"},
  {id:"cravate",name:"Une belle cravate large, assez simple",price:"Budget libre",idee:"Pas de modèle précis : couleur, matière et magasin au choix de la personne qui l'offre.",img:"cravate.svg"},
  {id:"couteau",name:"Un bon et beau couteau pour cuisiner",price:"Budget libre",idee:"Pas de modèle précis : un couteau de cuisine de qualité et joli, au choix de la personne qui l'offre.",img:"couteau.svg"}
 ];
@@ -190,6 +191,7 @@ function card(g){if(g.img&&window.IMGS&&IMGS[g.img])g={...g,img:IMGS[g.img]};
     mix=`<div class="or">${tot>0?"— cadeau commun en cours —":"— ou à plusieurs —"}</div>
     <div><span class="price sm">${esc(eur(tot))}</span> <span class="meta">${goal?`réunis sur ${esc(eur(goal))}`:"réunis (budget libre)"}</span></div>
     ${goal?`<div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>`:""}
+    ${goal&&tot>0&&tot<goal?`<button type="button" class="fill" data-fill="${Math.ceil(goal-tot)}">Compléter le reste (${esc(eur(Math.ceil(goal-tot)))})</button>`:""}
     ${lis?`<ul class="dons">${lis}</ul>`:""}
     <form class="act" data-g="${g.id}" data-kind="don"><div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"></div>
     <div class="row"><input name="montant" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant €" required aria-label="Montant en euros"><button ${canWrite?"":"disabled"}>Je participe</button></div><div class="err" hidden></div></form>`;
@@ -243,6 +245,8 @@ $list.addEventListener("submit",async ev=>{
   }catch(e){btn.disabled=false;fail(f,e)}
 });
 $list.addEventListener("click",async ev=>{
+  const fl=ev.target.dataset&&ev.target.dataset.fill;
+  if(fl){const f=ev.target.closest(".card").querySelector('form[data-kind="don"]');if(f){f.montant.value=fl;(f.nom.value?f.querySelector("button"):f.nom).focus()}return}
   const ud=ev.target.dataset&&ev.target.dataset.undon;
   if(ud&&db){if(ev.target.dataset.sure){ev.target.disabled=true;try{await db.doc("dons/"+ud).delete();setMesDons(mesDons().filter(x=>x!==ud))}catch(e){ev.target.disabled=false;ev.target.textContent="Erreur"}}else{ev.target.dataset.sure="1";ev.target.textContent="Confirmer ?"}return}
   const dd=ev.target.dataset&&ev.target.dataset.del;
