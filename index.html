@@ -183,24 +183,25 @@ function card(g){if(g.img&&window.IMGS&&IMGS[g.img])g={...g,img:IMGS[g.img]};
   }
   const r=resa[g.id];
   let mix="";
-  if(g.mix&&!r){
-    const mine=dons.filter(d=>d.g===g.id),tot=mine.reduce((a,d)=>a+(+d.montant||0),0);
+  const mine=dons.filter(d=>d.g===g.id),tot=mine.reduce((a,d)=>a+(+d.montant||0),0);
+  const goal=g.goal||(()=>{const m=String(g.price||"").replace(/\s/g,"").match(/(\d+(?:,\d+)?)/);return m?+m[1].replace(",","."):0})();
+  if(!r){
     const lis=mine.map(d=>donLi(d)).join("");
-    mix=`<div class="or">— ou à plusieurs —</div>
-    <div><span class="price sm">${esc(eur(tot))}</span> <span class="meta">réunis sur ${esc(eur(g.goal))}</span></div>
-    <div class="bar"><i style="width:${Math.min(100,tot/g.goal*100)}%"></i></div>
+    mix=`<div class="or">${tot>0?"— cadeau commun en cours —":"— ou à plusieurs —"}</div>
+    <div><span class="price sm">${esc(eur(tot))}</span> <span class="meta">${goal?`réunis sur ${esc(eur(goal))}`:"réunis (budget libre)"}</span></div>
+    ${goal?`<div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>`:""}
     ${lis?`<ul class="dons">${lis}</ul>`:""}
     <form class="act" data-g="${g.id}" data-kind="don"><div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"></div>
     <div class="row"><input name="montant" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant €" required aria-label="Montant en euros"><button ${canWrite?"":"disabled"}>Je participe</button></div><div class="err" hidden></div></form>`;
   }
-  return `<article class="card"><div class="pic"><img src="${esc(g.img)}" alt=""><span class="tag ${r?"ok":""}">${r?"Déjà pris":"Disponible"}</span></div>
+  return `<article class="card"><div class="pic"><img src="${esc(g.img)}" alt=""><span class="tag ${r||(goal&&tot>=goal)?"ok":""}">${r?"Déjà pris":goal&&tot>=goal?"Objectif atteint 🎉":tot>0?"Cadeau commun":"Disponible"}</span></div>
   <div class="body"><h2>${esc(g.name)}</h2>${by(g)}<div class="price">${esc(g.price)}</div>
   ${g.ship?`<span class="ship">${esc(g.ship)}</span>`:""}
   ${g.hint?`<div class="note">💡 ${esc(g.hint)}</div>`:""}
   ${g.idee?`<div class="note">💡 ${esc(g.idee)}</div>`:`<div class="meta">${g.extra?"Sur":"Meilleur prix trouvé chez"} ${esc(g.shop)}</div>
   <a class="go" href="${esc(g.url)}" target="_blank" rel="noopener">Voir / acheter sur le site ↗</a>`}
   <div class="act">${r?`<div class="taken">🎁 Pris par ${esc(r.nom)}</div><button class="link" data-cancel="${g.id}" ${canWrite?"":"disabled"}>Annuler cette réservation</button>`:
-  `<form class="act" data-g="${g.id}" data-kind="resa"><div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"><button ${canWrite?"":"disabled"}>Je le prends</button></div><div class="err" hidden></div></form>`}
+  tot>0?"":`<form class="act" data-g="${g.id}" data-kind="resa"><div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"><button ${canWrite?"":"disabled"}>Je le prends</button></div><div class="err" hidden></div></form>`}
   ${mix}</div>${del(g)}</div></article>`;
 }
 function by(g){return g.par?`<div class="by">🎀 Ajouté par ${esc(g.par)}</div>`:""}
