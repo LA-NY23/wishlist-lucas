@@ -1,9 +1,9 @@
-// Configuration du projet Firebase (Paramètres du projet > Vos applications > Config)
+// Configuration publique du projet Firebase « wishlist-lucas »
 export const FIREBASE = {
-  apiKey: "A_REMPLIR",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyCyLOH3PJ7gFI5bQ82BuOk-VLgTtdRIEcg",
+  authDomain: "wishlist-lucas.firebaseapp.com",
+  projectId: "wishlist-lucas",
+  storageBucket: "wishlist-lucas.firebasestorage.app",
+  messagingSenderId: "160940204276",
+  appId: "1:160940204276:web:a418895970330feefb7ea1"
 };
