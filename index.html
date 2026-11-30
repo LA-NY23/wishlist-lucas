@@ -177,7 +177,7 @@ function card(g){if(g.img&&window.IMGS&&IMGS[g.img])g={...g,img:IMGS[g.img]};
     <div><span class="price">${esc(eur(tot))}</span> <span class="meta">sur ${esc(eur(g.goal))}</span></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     ${lis?`<ul class="dons">${lis}</ul>`:`<div class="meta">Personne n'a encore participé.</div>`}
-    <form class="act" data-g="${g.id}" data-kind="don">
+    <form class="act" novalidate data-g="${g.id}" data-kind="don">
       <div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"></div>
       <div class="row"><input name="montant" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant €" required aria-label="Montant en euros"><button ${canWrite?"":"disabled"}>Je participe</button></div>
       <div class="err" hidden></div></form>${del(g)}</div></article>`;
@@ -193,7 +193,7 @@ function card(g){if(g.img&&window.IMGS&&IMGS[g.img])g={...g,img:IMGS[g.img]};
     ${goal?`<div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>`:""}
     ${goal&&tot>0&&tot<goal?`<button type="button" class="fill" data-fill="${Math.ceil(goal-tot)}">Compléter le reste (${esc(eur(Math.ceil(goal-tot)))})</button>`:""}
     ${lis?`<ul class="dons">${lis}</ul>`:""}
-    <form class="act" data-g="${g.id}" data-kind="don"><div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"></div>
+    <form class="act" novalidate data-g="${g.id}" data-kind="don"><div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"></div>
     <div class="row"><input name="montant" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant €" required aria-label="Montant en euros"><button ${canWrite?"":"disabled"}>Je participe</button></div><div class="err" hidden></div></form>`;
   }
   return `<article class="card"><div class="pic"><img src="${esc(g.img)}" alt=""><span class="tag ${r||(goal&&tot>=goal)?"ok":""}">${r?"Déjà pris":goal&&tot>=goal?"Objectif atteint 🎉":tot>0?"Cadeau commun":"Disponible"}</span></div>
@@ -203,7 +203,7 @@ function card(g){if(g.img&&window.IMGS&&IMGS[g.img])g={...g,img:IMGS[g.img]};
   ${g.idee?`<div class="note">💡 ${esc(g.idee)}</div>`:`<div class="meta">${g.extra?"Sur":"Meilleur prix trouvé chez"} ${esc(g.shop)}</div>
   <a class="go" href="${esc(g.url)}" target="_blank" rel="noopener">Voir / acheter sur le site ↗</a>`}
   <div class="act">${r?`<div class="taken">🎁 Pris par ${esc(r.nom)}</div><button class="link" data-cancel="${g.id}" ${canWrite?"":"disabled"}>Annuler cette réservation</button>`:
-  tot>0?"":`<form class="act" data-g="${g.id}" data-kind="resa"><div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"><button ${canWrite?"":"disabled"}>Je le prends</button></div><div class="err" hidden></div></form>`}
+  tot>0?"":`<form class="act" novalidate data-g="${g.id}" data-kind="resa"><div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"><button ${canWrite?"":"disabled"}>Je le prends</button></div><div class="err" hidden></div></form>`}
   ${mix}</div>${del(g)}</div></article>`;
 }
 function by(g){return g.par?`<div class="by">🎀 Ajouté par ${esc(g.par)}</div>`:""}
@@ -221,28 +221,33 @@ function donLi(d){const mine=d._id&&mesDons().includes(d._id);
 function render(){const a=document.activeElement;
   if(a&&a.tagName==="INPUT"&&$list.contains(a)&&a.value){pending=true;return}
   pending=false;$list.innerHTML=GIFTS.concat(extra).map(card).join("")}
-$list.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!$list.contains(document.activeElement))render()},0));
+let busy=false;
+function forceRender(){try{document.activeElement&&document.activeElement.blur()}catch(e){}pending=false;render()}
+$list.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!busy&&!$list.contains(document.activeElement))render()},350));
 render();
 
 function fail(form,e){const el=form.querySelector(".err");el.hidden=false;
   el.textContent=e&&e.code==="invalid_argument"?"Impossible d'enregistrer pour le moment. Réessaie dans un instant.":"Oups, ça n'a pas marché. Réessaie dans un instant.";}
 
 $list.addEventListener("submit",async ev=>{
-  ev.preventDefault();const f=ev.target;if(!db)return;
-  const nom=f.nom.value.trim();if(!nom)return;
+  ev.preventDefault();const f=ev.target;
+  const err=f.querySelector(".err"),say=t=>{err.hidden=false;err.textContent=t};err.hidden=true;
+  if(!db){say("Connexion en cours… réessaie dans une seconde.");return}
+  const nom=f.nom.value.trim();if(!nom){say("Écris d'abord ton prénom 🙂");f.nom.focus();return}
   try{localStorage.setItem("wl-nom",nom)}catch(e){} saved=nom;
-  const btn=f.querySelector("button");btn.disabled=true;
+  const btn=f.querySelector("button"),old=btn.textContent;btn.disabled=true;btn.textContent="Enregistrement…";busy=true;
   try{
     if(f.dataset.kind==="resa"){
-      const ref=db.doc("resa/"+f.dataset.g);const cur=await ref.get();
-      if(cur.exists&&cur.data().nom){btn.disabled=false;return}
-      await ref.set({nom,quand:new Date().toISOString()});
+      if(resa[f.dataset.g]){forceRender();return}
+      await db.doc("resa/"+f.dataset.g).set({nom,quand:new Date().toISOString()});
     }else{
-      const m=Math.round(+f.montant.value);if(!(m>0)){btn.disabled=false;return}
+      const m=Math.round(+f.montant.value);if(!(m>0)){btn.disabled=false;btn.textContent=old;say("Indique un montant en euros.");f.montant.focus();return}
       const ref=await db.collection("dons").add({g:f.dataset.g,nom,montant:m,quand:new Date().toISOString()});
-      if(ref&&ref.id){setMesDons(mesDons().concat(ref.id));render()}
+      if(ref&&ref.id)setMesDons(mesDons().concat(ref.id));
     }
-  }catch(e){btn.disabled=false;fail(f,e)}
+    forceRender();
+  }catch(e){btn.disabled=false;btn.textContent=old;fail(f,e)}
+  finally{busy=false}
 });
 $list.addEventListener("click",async ev=>{
   const fl=ev.target.dataset&&ev.target.dataset.fill;
