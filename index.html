@@ -53,6 +53,8 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .dons li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
 .by{font-size:14px;font-weight:700;color:#b3122a}
 :root[data-theme=dark] .by{color:#ff8a9a}
+.dr{display:flex;align-items:center;gap:8px}
+button.undo{min-height:30px;padding:2px 10px;font-size:13px;font-weight:600;background:transparent!important;color:#b3122a!important;border:1.5px solid #b3122a;border-radius:8px}
 .or{text-align:center;font-size:13px;color:var(--soft);margin:6px 0 2px}
 .price.sm{font-size:22px}
 .note{font-size:14px;background:var(--okbg);padding:10px 12px;border-radius:10px}
@@ -166,7 +168,7 @@ function card(g){if(g.img&&window.IMGS&&IMGS[g.img])g={...g,img:IMGS[g.img]};
   if(g.cagnotte){
     const tot=dons.filter(d=>d.g===g.id).reduce((a,d)=>a+(+d.montant||0),0);
     const pct=Math.min(100,tot/g.goal*100);
-    const lis=dons.filter(d=>d.g===g.id).map(d=>`<li><span>${esc(d.nom)}</span><b>${esc(eur(+d.montant||0))}</b></li>`).join("");
+    const lis=dons.filter(d=>d.g===g.id).map(d=>donLi(d)).join("");
     return `<article class="card"><div class="pic"><img src="${esc(g.img)}" alt=""><span class="tag ${tot>=g.goal?"ok":""}">${tot>=g.goal?"Objectif atteint 🎉":"Cagnotte"}</span></div>
     <div class="body"><h2>${esc(g.name)}</h2>${by(g)}<div class="note">${esc(g.note)}</div>
     ${g.url?`<a class="go" href="${esc(g.url)}" target="_blank" rel="noopener">Voir l'article ↗</a>`:""}
@@ -182,7 +184,7 @@ function card(g){if(g.img&&window.IMGS&&IMGS[g.img])g={...g,img:IMGS[g.img]};
   let mix="";
   if(g.mix&&!r){
     const mine=dons.filter(d=>d.g===g.id),tot=mine.reduce((a,d)=>a+(+d.montant||0),0);
-    const lis=mine.map(d=>`<li><span>${esc(d.nom)}</span><b>${esc(eur(+d.montant||0))}</b></li>`).join("");
+    const lis=mine.map(d=>donLi(d)).join("");
     mix=`<div class="or">— ou à plusieurs —</div>
     <div><span class="price sm">${esc(eur(tot))}</span> <span class="meta">réunis sur ${esc(eur(g.goal))}</span></div>
     <div class="bar"><i style="width:${Math.min(100,tot/g.goal*100)}%"></i></div>
@@ -208,6 +210,10 @@ function fromDb(d){const v=d.data()||{};const n=+v.prix||0;
   const base={id:"x_"+d.id,docId:d.id,extra:true,par:String(v.par||""),name:String(v.nom||"Cadeau"),url,img,shop:host||"le site"};
   return v.type==="participation"?{...base,cagnotte:true,goal:n||1,note:"Participe avec la somme que tu veux 🙏"}:{...base,price:eur(n)};}
 let pending=false;
+function mesDons(){try{return JSON.parse(localStorage.getItem("wl-mes-dons")||"[]")}catch(e){return []}}
+function setMesDons(a){try{localStorage.setItem("wl-mes-dons",JSON.stringify(a))}catch(e){}}
+function donLi(d){const mine=d._id&&mesDons().includes(d._id);
+  return `<li><span>${esc(d.nom)}</span><span class="dr"><b>${esc(eur(+d.montant||0))}</b>${mine?`<button class="undo" data-undon="${esc(d._id)}">Retirer</button>`:""}</span></li>`}
 function render(){const a=document.activeElement;
   if(a&&a.tagName==="INPUT"&&$list.contains(a)&&a.value){pending=true;return}
   pending=false;$list.innerHTML=GIFTS.concat(extra).map(card).join("")}
@@ -229,11 +235,14 @@ $list.addEventListener("submit",async ev=>{
       await ref.set({nom,quand:new Date().toISOString()});
     }else{
       const m=Math.round(+f.montant.value);if(!(m>0)){btn.disabled=false;return}
-      await db.collection("dons").add({g:f.dataset.g,nom,montant:m,quand:new Date().toISOString()});
+      const ref=await db.collection("dons").add({g:f.dataset.g,nom,montant:m,quand:new Date().toISOString()});
+      if(ref&&ref.id){setMesDons(mesDons().concat(ref.id));render()}
     }
   }catch(e){btn.disabled=false;fail(f,e)}
 });
 $list.addEventListener("click",async ev=>{
+  const ud=ev.target.dataset&&ev.target.dataset.undon;
+  if(ud&&db){if(ev.target.dataset.sure){ev.target.disabled=true;try{await db.doc("dons/"+ud).delete();setMesDons(mesDons().filter(x=>x!==ud))}catch(e){ev.target.disabled=false;ev.target.textContent="Erreur"}}else{ev.target.dataset.sure="1";ev.target.textContent="Confirmer ?"}return}
   const dd=ev.target.dataset&&ev.target.dataset.del;
   if(dd&&db){if(ev.target.dataset.sure){ev.target.disabled=true;try{await db.doc("cadeaux/"+dd).delete()}catch(e){ev.target.disabled=false}}else{ev.target.dataset.sure="1";ev.target.textContent="Confirmer la suppression ?"}return}
   const id=ev.target.dataset&&ev.target.dataset.cancel;if(!id||!db)return;
@@ -270,7 +279,7 @@ $af.onsubmit=async ev=>{ev.preventDefault();const e=$af.querySelector(".err");e.
   const ok=()=>{loaded=true;clearTimeout(timer);$st.textContent=canWrite?"✅ À jour : les cadeaux pris apparaissent pour tout le monde.":"👀 Lecture seule pour le moment."};
   db.collection("resa").onSnapshot(s=>{resa={};s.docs.forEach(d=>{const v=d.data();if(v&&v.nom)resa[d.id]=v});if(!s.metadata.fromCache)ok();render()},()=>{clearTimeout(timer);$st.textContent="Impossible de charger les réservations."});
   db.collection("cadeaux").orderBy("quand").onSnapshot(s=>{extra=s.docs.map(fromDb);render()},()=>{});
-  db.collection("dons").orderBy("quand").onSnapshot(s=>{dons=s.docs.map(d=>d.data());render()},()=>{});
+  db.collection("dons").orderBy("quand").onSnapshot(s=>{dons=s.docs.map(d=>({...d.data(),_id:d.id}));render()},()=>{});
   render();
 })();
 }
