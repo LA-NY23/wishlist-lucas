@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WishList Lucas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, simple, comme une liste de Noël qu'on se passe en famille
+   IDEA: des étiquettes cadeau accrochées à un ruban, chaque carte = un paquet
+   PICTURE: la photo du produit sur fond papier, ruban rouge en travers du haut
+   COLOUR: rouge papier cadeau dominant, blanc crème cartes, vert sapin pour "réservé"
+   TYPE / LAYOUT: Archivo 900 pour les titres, grille de cartes, 1 colonne sur téléphone */
+:root{color-scheme:light dark;
+--bg:light-dark(#b3122a,#3a0710);--card:light-dark(#fffdf8,#1f1a19);--ink:light-dark(#1d1716,#f6efe9);
+--soft:light-dark(#6d625e,#b8aca6);--line:light-dark(#eadfd6,#3a302d);--ok:#1f6b45;--okbg:light-dark(#e4f3ea,#16301f);
+--rib:#e9b949;--btn:#1d1716;--btnink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,light-dark(#d4243e,#5a0d18) 0%,transparent 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.10' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M30 18v24M18 30h24M21.5 21.5l17 17M38.5 21.5l-17 17'/%3E%3Cpath d='M90 78v18M81 87h18M84 81l12 12M96 81l-12 12'/%3E%3C/g%3E%3Ccircle cx='95' cy='25' r='2' fill='%23fff' fill-opacity='.15'/%3E%3Ccircle cx='20' cy='95' r='1.6' fill='%23fff' fill-opacity='.15'/%3E%3C/svg%3E"),linear-gradient(180deg,var(--bg),light-dark(#8f0e22,#24050b));background-attachment:fixed;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{position:relative;z-index:1;color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) 8px;max-width:1240px;margin:auto}
+h1{font-weight:900;font-size:clamp(36px,7vw,56px);line-height:1.02;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:60ch;opacity:.92}
+.status{margin-top:14px;font-size:14px;background:rgba(0,0,0,.22);padding:10px 14px;border-radius:10px;display:inline-block;max-width:100%}
+main{position:relative;z-index:1;max-width:1240px;margin:auto;padding:20px max(5vw,16px) 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px}
+.card{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.25);position:relative}
+.pic{position:relative;aspect-ratio:1/1;background:#fff;display:grid;place-items:center}
+.pic img{width:86%;height:86%;object-fit:contain}
+.pic::before{content:"";position:absolute;left:0;right:0;top:22px;height:14px;background:var(--rib);opacity:.9}
+.pic img{position:relative}
+.tag{position:absolute;top:12px;right:12px;background:var(--btn);color:#fff;font-size:13px;font-weight:700;padding:5px 10px;border-radius:99px}
+.tag.ok{background:var(--ok)}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+h2{font-size:19px;line-height:1.2;margin:0;font-weight:700}
+.price{font-size:28px;font-weight:900;white-space:nowrap}
+.meta{font-size:14px;color:var(--soft)}
+.ship{display:inline-block;font-size:13px;font-weight:700;color:var(--ok);background:var(--okbg);padding:3px 9px;border-radius:6px;align-self:flex-start}
+.go{display:block;text-align:center;text-decoration:none;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:11px;font-weight:700;min-height:44px}
+:root:not([data-theme=light]) .go{background:transparent}
+.act{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px}
+input{font:inherit;font-size:16px;flex:1;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:var(--btn);color:var(--btnink);min-height:44px;cursor:pointer}
+:root[data-theme=dark] button,:root:not([data-theme]) button{background:light-dark(#1d1716,#f6efe9);color:light-dark(#fff,#1d1716)}
+button.link{background:none!important;color:var(--soft)!important;padding:4px;min-height:32px;font-weight:500;text-decoration:underline;align-self:flex-start}
+button:disabled{opacity:.5;cursor:default}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--rib);outline-offset:2px}
+.taken{background:var(--okbg);color:var(--ok);font-weight:700;padding:12px;border-radius:12px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .6s}
+.dons{list-style:none;margin:0;padding:0;font-size:14px}
+.dons li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.by{font-size:14px;font-weight:700;color:#b3122a}
+:root[data-theme=dark] .by{color:#ff8a9a}
+.or{text-align:center;font-size:13px;color:var(--soft);margin:6px 0 2px}
+.price.sm{font-size:22px}
+.note{font-size:14px;background:var(--okbg);padding:10px 12px;border-radius:10px}
+.err{font-size:13px;color:#b3122a}
+.add{margin-top:14px;background:#fff!important;color:#b3122a!important}
+.panel{max-width:560px;margin:16px auto 0;padding:0 max(5vw,16px)}
+.pform{background:var(--card);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.pform label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.pform label.radio{flex-direction:row;align-items:center;gap:10px;font-weight:500;min-height:40px}
+.pform input[type=radio]{min-height:0;flex:none;width:20px;height:20px}
+.pform input[type=file]{border-style:dashed}
+fieldset{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:0}legend{font-size:14px;font-weight:700;padding:0 4px}
+#prev{width:120px;height:120px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
+button.sec{background:transparent!important;color:var(--ink)!important;border:2px solid var(--line)}
+[hidden]{display:none!important}
+.lights{position:relative;z-index:1;height:34px;overflow:hidden;background:linear-gradient(#0f3d24,#0b2e1b);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.lights svg{display:block;width:100%;height:34px}
+.lights circle{animation:tw 2.4s ease-in-out infinite}
+.lights circle:nth-child(3n){animation-delay:.8s}.lights circle:nth-child(3n+1){animation-delay:1.6s}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-12px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
+h1::after{content:" 🎄"}
+.card{border-top:6px solid #0f5132}
+@media(prefers-reduced-motion:reduce){.snow,.lights circle{animation:none}.snow{display:none}}
+footer{position:relative;z-index:1;color:#fff;opacity:.85;font-size:13px;text-align:center;padding:0 16px 32px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="lights" aria-hidden="true"><svg id="garland" preserveAspectRatio="none"></svg></div>
+<header>
+  <h1>WishList Lucas</h1>
+  <p>Choisis un cadeau, écris ton prénom et clique « Je le prends » : tout le monde verra qu'il est déjà pris, pour éviter les doublons.</p>
+  <div class="status" id="status">Chargement des réservations…</div>
+  <div><button id="addBtn" class="add" hidden>+ Ajouter un cadeau</button></div>
+</header>
+<section id="addPanel" class="panel" hidden>
+  <form id="addForm" class="pform">
+    <h2>Nouveau cadeau</h2>
+    <label>Ton prénom (ajouté de la part de…)<input name="par" required maxlength="40" placeholder="Ex. : Mireille"></label>
+    <label>Nom de l'article<input name="nom" required maxlength="80" placeholder="Ex. : Chaussures de trail"></label>
+    <label>Lien du site<input name="url" type="url" required placeholder="https://…"></label>
+    <label>Prix (€)<input name="prix" inputmode="decimal" required placeholder="Ex. : 129,90"></label>
+    <label>Photo de l'article<input name="photo" type="file" accept="image/*"></label>
+    <img id="prev" alt="" hidden>
+    <fieldset><legend>Type</legend>
+      <label class="radio"><input type="radio" name="type" value="achat" checked> Achat — une personne le prend</label>
+      <label class="radio"><input type="radio" name="type" value="participation"> Participation — cagnotte</label>
+    </fieldset>
+    <div class="err" hidden></div>
+    <div class="row"><button type="submit">Ajouter</button><button type="button" id="addClose" class="sec">Annuler</button></div>
+  </form>
+</section>
+<main id="list"></main>
+<footer>Prix relevés le 29 novembre 2026 sur des sites marchands reconnus ; ils peuvent varier.</footer>
+
+<script src="images.js"></script>
+<script type="module">
+import {FIREBASE} from "./firebase-config.js";
+const ready=(async()=>{
+  if(!FIREBASE||!FIREBASE.apiKey||FIREBASE.apiKey.startsWith("A_REMPLIR"))return null;
+  const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const F=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  const fs=F.getFirestore(initializeApp(FIREBASE));
+  const wrapSnap=d=>({id:d.id,exists:d.exists(),data:()=>d.data()});
+  const docRef=p=>{const r=F.doc(fs,p);return{get:async()=>wrapSnap(await F.getDoc(r)),set:v=>F.setDoc(r,v),delete:()=>F.deleteDoc(r)}};
+  const coll=(p,ord)=>{const c=F.collection(fs,p);return{
+    add:v=>F.addDoc(c,v),
+    orderBy:f=>coll(p,f),
+    onSnapshot:(cb,err)=>F.onSnapshot(ord?F.query(c,F.orderBy(ord)):c,s=>cb({docs:s.docs.map(wrapSnap),metadata:{fromCache:s.metadata.fromCache}}),err)}};
+  return{doc:docRef,collection:p=>coll(p)};
+})().catch(e=>{console.error(e);return null});
+window.dbReady=ready;
+</script>
+<script>
+{
+const GIFTS=[
+ {id:"coros",name:"COROS DURA — Compteur vélo GPS solaire",price:"289,00 €",ship:"Livraison gratuite",shop:"coros.com (site officiel COROS)",url:"https://coros.com/fr/dura",img:"coros.jpg",mix:true,goal:289},
+ {id:"dualsense",name:"Manette sans fil DualSense (blanche)",price:"69,97 €",shop:"Electro Dépôt",url:"https://www.electrodepot.fr/manette-de-jeu-ps5-dualsense-v3-blanche.html",img:"dualsense.jpg"},
+ {id:"leki",name:"Bâtons Leki Ultratrail FX.One",cagnotte:true,goal:160,img:"leki.jpg",note:"Ces bâtons dépendent de ma taille : je les achète moi-même. Participe avec la somme que tu veux 🙏"},
+ {id:"quiver",name:"Carquois de trail Salomon « Custom Quiver »",price:"30,00 €",shop:"i-Run",url:"https://www.i-run.fr/accessoires/Batons-de-marche_c1017/Salomon_m96/Salomon-Custom-Quiver_Salomon_fiche_133052.html",img:"quiver.jpg"},
+ {id:"bluespirit",name:"Parfum Zara Man Blue Spirit (eau de toilette)",price:"≈ 15,95 €",shop:"Zara (site officiel)",url:"https://www.zara.com/fr/fr/search?searchTerm=blue%20spirit",img:"bluespirit.jpg"},
+ {id:"pyjama",name:"Pantalon de pyjama Polo Ralph Lauren à poneys, bleu marine — taille M",price:"75,00 €",shop:"La Redoute (vendu et expédié par La Redoute)",url:"https://www.laredoute.fr/ppdp/prod-558200548.aspx?dim1=1001",img:"pyjama.jpg"},
+ {id:"short",name:"Short de trail running homme Kiprun Run 900 Ultra, gris carbone — taille M",price:"24,99 €",shop:"Decathlon",url:"https://www.decathlon.fr/p/_/R-p-312194?mc=8677751",img:"short.jpg"},
+ {id:"boxers",name:"Boxers Polo Ralph Lauren dans ce style — taille M",price:"≈ 40,00 € le lot de 3",hint:"Pas forcément ce modèle exact : n'importe quel lot de boxers Ralph Lauren dans ce style fera plaisir. Le lien est juste un exemple.",shop:"Zalando",url:"https://www.zalando.fr/polo-ralph-lauren-trunk-3-pack-shorty-navyredoffice-blue-po282o038-k53.html",img:"boxers.jpg"},
+ {id:"pull",name:"Pull Uniqlo en maille Soufflé Yarn, col rond, gris — taille M",price:"39,90 €",shop:"Uniqlo (site officiel)",url:"https://www.uniqlo.com/fr/fr/search?q=pull%20maille%20souffl%C3%A9%20yarn",img:"pull.jpg"},
+ {id:"sac",name:"Sac week-end Pier One (unisexe, noir)",price:"37,99 €",shop:"Zalando (vendu et envoyé par Zalando)",url:"https://www.zalando.fr/catalogue/?q=pier%20one%20sac%20week-end%20black",img:"sac.jpg"},
+ {id:"mules",name:"Mules Cacatoès Rio De Janeiro homme, bleu marine — pointure 43",price:"24,50 €",ship:"Promo Black Friday (au lieu de 35 €)",shop:"Sarenza",url:"https://www.sarenza.com/search?q=cacatoes%20rio%20de%20janeiro%20homme",img:"mules.jpg"},
+ {id:"boxerszara",name:"Pack de 3 boxers Soft Zara (gris, taupe, marron) — taille M",price:"22,95 €",shop:"Zara (site officiel), réf. 4442/321/555",url:"https://www.zara.com/fr/fr/search?searchTerm=pack%203%20boxers%20soft",img:"boxerszara.jpg"},
+ {id:"sousmaillot",name:"Sous-maillot de vélo de route homme Van Rysel EDR, blanc — taille M",price:"≈ 17 €",shop:"Decathlon, réf. 8296143",url:"https://www.decathlon.fr/search?Ntt=8296143",img:"sousmaillot.jpg"},
+ {id:"cuissard",name:"Un cuissard de vélo blanc, dans ce style — taille M",price:"≈ 70 € (modèle de la photo)",hint:"Pas forcément ce modèle exact (Van Rysel RCR-R 5 LTD, ID 9012800), qui semble en rupture dans plusieurs tailles : n'importe quel bon cuissard à bretelles blanc fera plaisir.",shop:"Decathlon",url:"https://www.decathlon.fr/search?Ntt=cuissard%20blanc%20homme",img:"cuissard.jpg"},
+ {id:"echarpe",name:"Écharpe à carreaux et franges, beige",price:"25,99 €",ship:"Livraison gratuite en magasin",shop:"Celio",url:"https://www.celio.com/search?q=echarpe%20carreaux%20franges",img:"echarpe.jpg"},
+ {id:"ugg",name:"Chaussons UGG Tasman II homme, marron (Chestnut) — pointure 43",price:"97,90 €",ship:"Promo Black Friday (au lieu de 139,95 €)",shop:"Sarenza",url:"https://www.sarenza.com/search?q=ugg%20tasman%20homme",img:"ugg.jpg"},
+ {id:"chargeur",name:"Adaptateur secteur Apple USB-C 20 W",price:"19,00 €",ship:"Livraison gratuite",shop:"Apple (site officiel)",url:"https://www.apple.com/fr/shop/product/MHJE3ZM/A/adaptateur-secteur-usb-c-20-w",img:"chargeur.jpg"},
+ {id:"cable",name:"Câble Apple USB-C vers Lightning (1 m)",price:"19,00 €",ship:"Livraison gratuite",shop:"Apple (site officiel)",url:"https://www.apple.com/fr/search/cable-usb-c-vers-lightning?src=globalnav",img:"cable.jpg"},
+ {id:"cravate",name:"Une belle cravate large, assez simple",price:"Budget libre",idee:"Pas de modèle précis : couleur, matière et magasin au choix de la personne qui l'offre.",img:"cravate.svg"},
+ {id:"couteau",name:"Un bon et beau couteau pour cuisiner",price:"Budget libre",idee:"Pas de modèle précis : un couteau de cuisine de qualité et joli, au choix de la personne qui l'offre.",img:"couteau.svg"}
+];
+{const sn=document.getElementById("snow");let h="";for(let i=0;i<45;i++){const sz=3+Math.random()*6;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;opacity:${(.4+Math.random()*.5).toFixed(2)};--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"></i>`}sn.innerHTML=h;
+ const g=document.getElementById("garland"),cols=["#ffd54a","#ff4d5e","#4dd0ff","#7cff8a","#ffffff"];const draw=()=>{const W=g.clientWidth||800;let o=`<path d="M0 6 ${Array.from({length:Math.ceil(W/60)+1},(_,k)=>`Q${k*60+30} 22 ${k*60+60} 6`).join(" ")}" stroke="#1e6b3f" stroke-width="2" fill="none"/>`;for(let x=30,k=0;x<W;x+=60,k++)o+=`<circle cx="${x}" cy="17" r="5" fill="${cols[k%cols.length]}"/>`;g.innerHTML=o;};const ro=new ResizeObserver(draw);ro.observe(g);}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+let resa={},dons=[],extra=[],db=null,canWrite=true,isOwner=false,loaded=false;
+const $list=document.getElementById("list"),$st=document.getElementById("status");
+let saved="";try{saved=localStorage.getItem("wl-nom")||""}catch(e){}
+
+function card(g){if(g.img&&window.IMGS&&IMGS[g.img])g={...g,img:IMGS[g.img]};
+  if(g.cagnotte){
+    const tot=dons.filter(d=>d.g===g.id).reduce((a,d)=>a+(+d.montant||0),0);
+    const pct=Math.min(100,tot/g.goal*100);
+    const lis=dons.filter(d=>d.g===g.id).map(d=>`<li><span>${esc(d.nom)}</span><b>${esc(eur(+d.montant||0))}</b></li>`).join("");
+    return `<article class="card"><div class="pic"><img src="${esc(g.img)}" alt=""><span class="tag ${tot>=g.goal?"ok":""}">${tot>=g.goal?"Objectif atteint 🎉":"Cagnotte"}</span></div>
+    <div class="body"><h2>${esc(g.name)}</h2>${by(g)}<div class="note">${esc(g.note)}</div>
+    ${g.url?`<a class="go" href="${esc(g.url)}" target="_blank" rel="noopener">Voir l'article ↗</a>`:""}
+    <div><span class="price">${esc(eur(tot))}</span> <span class="meta">sur ${esc(eur(g.goal))}</span></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${lis?`<ul class="dons">${lis}</ul>`:`<div class="meta">Personne n'a encore participé.</div>`}
+    <form class="act" data-g="${g.id}" data-kind="don">
+      <div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"></div>
+      <div class="row"><input name="montant" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant €" required aria-label="Montant en euros"><button ${canWrite?"":"disabled"}>Je participe</button></div>
+      <div class="err" hidden></div></form>${del(g)}</div></article>`;
+  }
+  const r=resa[g.id];
+  let mix="";
+  if(g.mix&&!r){
+    const mine=dons.filter(d=>d.g===g.id),tot=mine.reduce((a,d)=>a+(+d.montant||0),0);
+    const lis=mine.map(d=>`<li><span>${esc(d.nom)}</span><b>${esc(eur(+d.montant||0))}</b></li>`).join("");
+    mix=`<div class="or">— ou à plusieurs —</div>
+    <div><span class="price sm">${esc(eur(tot))}</span> <span class="meta">réunis sur ${esc(eur(g.goal))}</span></div>
+    <div class="bar"><i style="width:${Math.min(100,tot/g.goal*100)}%"></i></div>
+    ${lis?`<ul class="dons">${lis}</ul>`:""}
+    <form class="act" data-g="${g.id}" data-kind="don"><div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"></div>
+    <div class="row"><input name="montant" type="number" min="1" step="1" inputmode="numeric" placeholder="Montant €" required aria-label="Montant en euros"><button ${canWrite?"":"disabled"}>Je participe</button></div><div class="err" hidden></div></form>`;
+  }
+  return `<article class="card"><div class="pic"><img src="${esc(g.img)}" alt=""><span class="tag ${r?"ok":""}">${r?"Déjà pris":"Disponible"}</span></div>
+  <div class="body"><h2>${esc(g.name)}</h2>${by(g)}<div class="price">${esc(g.price)}</div>
+  ${g.ship?`<span class="ship">${esc(g.ship)}</span>`:""}
+  ${g.hint?`<div class="note">💡 ${esc(g.hint)}</div>`:""}
+  ${g.idee?`<div class="note">💡 ${esc(g.idee)}</div>`:`<div class="meta">${g.extra?"Sur":"Meilleur prix trouvé chez"} ${esc(g.shop)}</div>
+  <a class="go" href="${esc(g.url)}" target="_blank" rel="noopener">Voir / acheter sur le site ↗</a>`}
+  <div class="act">${r?`<div class="taken">🎁 Pris par ${esc(r.nom)}</div><button class="link" data-cancel="${g.id}" ${canWrite?"":"disabled"}>Annuler cette réservation</button>`:
+  `<form class="act" data-g="${g.id}" data-kind="resa"><div class="row"><input name="nom" placeholder="Ton prénom" maxlength="40" required value="${esc(saved)}" aria-label="Ton prénom"><button ${canWrite?"":"disabled"}>Je le prends</button></div><div class="err" hidden></div></form>`}
+  ${mix}</div>${del(g)}</div></article>`;
+}
+function by(g){return g.par?`<div class="by">🎀 Ajouté par ${esc(g.par)}</div>`:""}
+function del(g){return g.extra&&isOwner?`<button class="link" data-del="${esc(g.docId)}">Supprimer ce cadeau</button>`:""}
+function fromDb(d){const v=d.data()||{};const n=+v.prix||0;
+  const url=/^https:\/\//.test(v.url||"")?v.url:"";const img=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v.img||"")?v.img:"";
+  let host="";try{host=new URL(url).hostname.replace(/^www\./,"")}catch(e){}
+  const base={id:"x_"+d.id,docId:d.id,extra:true,par:String(v.par||""),name:String(v.nom||"Cadeau"),url,img,shop:host||"le site"};
+  return v.type==="participation"?{...base,cagnotte:true,goal:n||1,note:"Participe avec la somme que tu veux 🙏"}:{...base,price:eur(n)};}
+let pending=false;
+function render(){const a=document.activeElement;
+  if(a&&a.tagName==="INPUT"&&$list.contains(a)&&a.value){pending=true;return}
+  pending=false;$list.innerHTML=GIFTS.concat(extra).map(card).join("")}
+$list.addEventListener("focusout",()=>setTimeout(()=>{if(pending&&!$list.contains(document.activeElement))render()},0));
+render();
+
+function fail(form,e){const el=form.querySelector(".err");el.hidden=false;
+  el.textContent=e&&e.code==="invalid_argument"?"Impossible d'enregistrer pour le moment. Réessaie dans un instant.":"Oups, ça n'a pas marché. Réessaie dans un instant.";}
+
+$list.addEventListener("submit",async ev=>{
+  ev.preventDefault();const f=ev.target;if(!db)return;
+  const nom=f.nom.value.trim();if(!nom)return;
+  try{localStorage.setItem("wl-nom",nom)}catch(e){} saved=nom;
+  const btn=f.querySelector("button");btn.disabled=true;
+  try{
+    if(f.dataset.kind==="resa"){
+      const ref=db.doc("resa/"+f.dataset.g);const cur=await ref.get();
+      if(cur.exists&&cur.data().nom){btn.disabled=false;return}
+      await ref.set({nom,quand:new Date().toISOString()});
+    }else{
+      const m=Math.round(+f.montant.value);if(!(m>0)){btn.disabled=false;return}
+      await db.collection("dons").add({g:f.dataset.g,nom,montant:m,quand:new Date().toISOString()});
+    }
+  }catch(e){btn.disabled=false;fail(f,e)}
+});
+$list.addEventListener("click",async ev=>{
+  const dd=ev.target.dataset&&ev.target.dataset.del;
+  if(dd&&db){if(ev.target.dataset.sure){ev.target.disabled=true;try{await db.doc("cadeaux/"+dd).delete()}catch(e){ev.target.disabled=false}}else{ev.target.dataset.sure="1";ev.target.textContent="Confirmer la suppression ?"}return}
+  const id=ev.target.dataset&&ev.target.dataset.cancel;if(!id||!db)return;
+  ev.target.disabled=true;try{await db.doc("resa/"+id).delete()}catch(e){ev.target.disabled=false}
+});
+
+const $dlg=document.getElementById("addPanel"),$af=document.getElementById("addForm"),$prev=document.getElementById("prev");
+let photo="";
+document.getElementById("addBtn").onclick=()=>{$dlg.hidden=false;if(!$af.par.value)$af.par.value=saved;$af.par.focus()};
+document.getElementById("addClose").onclick=()=>{$dlg.hidden=true};
+$af.photo.onchange=()=>{const f=$af.photo.files[0];photo="";$prev.hidden=true;if(!f)return;
+  const im=new Image();im.onload=()=>{const k=Math.min(1,500/Math.max(im.width,im.height));const c=document.createElement("canvas");
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    photo=c.toDataURL("image/jpeg",.8);$prev.src=photo;$prev.hidden=false;URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+$af.onsubmit=async ev=>{ev.preventDefault();const e=$af.querySelector(".err");e.hidden=true;
+  const par=$af.par.value.trim(),nom=$af.nom.value.trim(),url=$af.url.value.trim(),prix=+String($af.prix.value).replace(",","."),type=$af.type.value;
+  if(par){saved=par;try{localStorage.setItem("wl-nom",par)}catch(x){}}
+  if(!/^https:\/\//.test(url)){e.hidden=false;e.textContent="Le lien doit commencer par https://";return}
+  if(!photo){e.hidden=false;e.textContent="Ajoute une photo de l'article.";return}
+  if(!(prix>0)){e.hidden=false;e.textContent="Indique un prix.";return}
+  if(!db){e.hidden=false;e.textContent="Pas encore connecté, réessaie dans un instant.";return}
+  const b=$af.querySelector("button[type=submit]");b.disabled=true;
+  try{await db.collection("cadeaux").add({par,nom,url,img:photo,prix:Math.round(prix*100)/100,type,quand:new Date().toISOString()});
+    $af.reset();$af.par.value=saved;photo="";$prev.hidden=true;$dlg.hidden=true}
+  catch(err){e.hidden=false;e.textContent="Impossible d'ajouter le cadeau. Réessaie."}
+  b.disabled=false};
+
+(async()=>{
+  db=await new Promise(r=>{const t=()=>window.dbReady?window.dbReady.then(r):setTimeout(t,30);t()});
+  if(!db){$st.textContent="Le site n'est pas encore relié à sa base de données : les réservations arrivent bientôt.";canWrite=false;render();return}
+  isOwner=location.hash==="#lucas";
+  if(canWrite)document.getElementById("addBtn").hidden=false;
+  const timer=setTimeout(()=>{if(!loaded)$st.textContent="Les réservations mettent du temps à charger… réessaie plus tard."},10000);
+  const ok=()=>{loaded=true;clearTimeout(timer);$st.textContent=canWrite?"✅ À jour : les cadeaux pris apparaissent pour tout le monde.":"👀 Lecture seule pour le moment."};
+  db.collection("resa").onSnapshot(s=>{resa={};s.docs.forEach(d=>{const v=d.data();if(v&&v.nom)resa[d.id]=v});if(!s.metadata.fromCache)ok();render()},()=>{clearTimeout(timer);$st.textContent="Impossible de charger les réservations."});
+  db.collection("cadeaux").orderBy("quand").onSnapshot(s=>{extra=s.docs.map(fromDb);render()},()=>{});
+  db.collection("dons").orderBy("quand").onSnapshot(s=>{dons=s.docs.map(d=>d.data());render()},()=>{});
+  render();
+})();
+}
+</script>
+</body>
+</html>
