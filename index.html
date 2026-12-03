@@ -82,11 +82,31 @@ button.sec{background:transparent!important;color:var(--ink)!important;border:2p
 h1::after{content:" 🎄"}
 .card{border-top:6px solid #0f5132}
 @media(prefers-reduced-motion:reduce){.snow,.lights circle{animation:none}.snow{display:none}}
+.pop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(20,4,8,.72);backdrop-filter:blur(3px);transition:opacity .4s}
+.pop.out{opacity:0;pointer-events:none}
+.popbox{background:var(--card);color:var(--ink);max-width:420px;width:100%;border-radius:18px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);border-top:8px solid #0f5132;text-align:center}
+.popbox h2{font-size:22px;margin:8px 0 10px}
+.popbox p{margin:0 0 10px;font-size:16px}
+.popsmall{font-size:13px!important;color:var(--soft)}
+.ring{position:relative;width:64px;height:64px;margin:0 auto}
+.ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.rbg{fill:none;stroke:var(--line);stroke-width:6}
+.rfg{fill:none;stroke:#b3122a;stroke-width:6;stroke-linecap:round;stroke-dasharray:176;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:24px}
 footer{position:relative;z-index:1;color:#fff;opacity:.85;font-size:13px;text-align:center;padding:0 16px 32px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT">
+  <div class="popbox">
+    <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="rbg"/><circle cx="32" cy="32" r="28" class="rfg" id="popArc"/></svg><span id="popN">10</span></div>
+    <h2 id="popT">🎁 Avant de choisir un cadeau</h2>
+    <p>Si tu offres un cadeau, <b>clique bien sur « Je le prends »</b> (ou « Je participe ») et écris ton prénom.</p>
+    <p>C'est le seul moyen pour que les autres voient qu'il est déjà pris, et <b>qu'on ne soit pas deux à offrir le même cadeau</b>.</p>
+    <p class="popsmall">Ce message se ferme tout seul dans <span id="popN2">10</span> secondes.</p>
+  </div>
+</div>
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="lights" aria-hidden="true"><svg id="garland" preserveAspectRatio="none"></svg></div>
 <header>
@@ -158,6 +178,9 @@ const GIFTS=[
  {id:"cravate",name:"Une belle cravate large, assez simple",price:"Budget libre",idee:"Pas de modèle précis : couleur, matière et magasin au choix de la personne qui l'offre.",img:"cravate.svg"},
  {id:"couteau",name:"Un bon et beau couteau pour cuisiner",price:"Budget libre",idee:"Pas de modèle précis : un couteau de cuisine de qualité et joli, au choix de la personne qui l'offre.",img:"couteau.svg"}
 ];
+{const pop=document.getElementById("pop"),n1=document.getElementById("popN"),n2=document.getElementById("popN2"),arc=document.getElementById("popArc");let t=10;
+ const tick=()=>{t--;n1.textContent=n2.textContent=Math.max(t,0);arc.style.strokeDashoffset=String(176*(10-t)/10);if(t<=0){clearInterval(iv);pop.classList.add("out");setTimeout(()=>pop.remove(),450)}};
+ const iv=setInterval(tick,1000);}
 {const sn=document.getElementById("snow");let h="";for(let i=0;i<45;i++){const sz=3+Math.random()*6;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;opacity:${(.4+Math.random()*.5).toFixed(2)};--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"></i>`}sn.innerHTML=h;
  const g=document.getElementById("garland"),cols=["#ffd54a","#ff4d5e","#4dd0ff","#7cff8a","#ffffff"];const draw=()=>{const W=g.clientWidth||800;let o=`<path d="M0 6 ${Array.from({length:Math.ceil(W/60)+1},(_,k)=>`Q${k*60+30} 22 ${k*60+60} 6`).join(" ")}" stroke="#1e6b3f" stroke-width="2" fill="none"/>`;for(let x=30,k=0;x<W;x+=60,k++)o+=`<circle cx="${x}" cy="17" r="5" fill="${cols[k%cols.length]}"/>`;g.innerHTML=o;};const ro=new ResizeObserver(draw);ro.observe(g);}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
