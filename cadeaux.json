@@ -1,0 +1,42 @@
+[
+ {
+  "name": "COROS DURA",
+  "sub": "Le compteur vélo GPS à recharge solaire, pour suivre mes parcours sur la carte.",
+  "price": 289,
+  "shop": "COROS",
+  "url": "https://coros.com/fr/dura",
+  "note": null
+ },
+ {
+  "name": "Bâtons Leki Ultratrail FX.One",
+  "sub": "Mes bâtons de trail, en cagnotte.",
+  "price": 160,
+  "shop": null,
+  "url": null,
+  "note": "Le modèle dépend de ma taille, donc je les achète moi-même. Participe avec la somme que tu veux."
+ },
+ {
+  "name": "Short Kiprun Run 900 Ultra",
+  "sub": "Short de trail gris carbone, taille M.",
+  "price": 24.99,
+  "shop": "Decathlon",
+  "url": "https://www.decathlon.fr/p/_/R-p-312194?mc=8677751",
+  "note": null
+ },
+ {
+  "name": "Mules Cacatoès Rio De Janeiro",
+  "sub": "Modèle homme, bleu marine, pointure 43.",
+  "price": 35,
+  "shop": "Sarenza",
+  "url": "https://www.sarenza.com/search?q=cacatoes%20rio%20de%20janeiro%20homme",
+  "note": null
+ },
+ {
+  "name": "Un beau couteau de cuisine",
+  "sub": "Un bon couteau pour cuisiner, au choix.",
+  "price": null,
+  "shop": null,
+  "url": null,
+  "note": "Pas de modèle précis : choisis celui qui te plaît, du moment qu'il coupe bien et qu'il est beau."
+ }
+]
