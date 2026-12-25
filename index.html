@@ -76,7 +76,7 @@ button:disabled{opacity:.55;cursor:default}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
 .box{background:var(--card);border-radius:22px;padding:24px 22px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}.box h2{font-size:25px;margin-bottom:4px}
 .siz{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0}.siz div{background:var(--pic);border-radius:16px;padding:12px 6px;text-align:center;display:flex;flex-direction:column-reverse}
-.siz dt{font-size:14px;color:var(--soft)}.siz dd{margin:0;font:400 32px/1.15 Gloock,Georgia,serif}
+.siz dt{font-size:14px;color:var(--soft)}.siz dd{margin:0;white-space:nowrap;font:400 clamp(25px,7.4vw,32px)/1.15 Gloock,Georgia,serif}
 .two{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;color:var(--soft)}
 footer{position:relative;z-index:3;color:#c9dcd6;text-align:center;padding:30px 20px;font-size:15px}
@@ -137,7 +137,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:4px}legend{font-weight:600
   <div class="grid" id="list"></div>
   <div class="duo">
     <section class="box"><h2>Mes tailles</h2><p class="sub">Si tu préfères m'offrir un autre vêtement.</p>
-      <dl class="siz"><div><dt>Hauts</dt><dd>M</dd></div><div><dt>Bas</dt><dd>M</dd></div><div><dt>Chaussures</dt><dd>43</dd></div></dl></section>
+      <dl class="siz"><div><dt>Hauts</dt><dd>M</dd></div><div><dt>Bas</dt><dd>M</dd></div><div><dt>Chaussures</dt><dd>43-44</dd></div></dl></section>
     <section class="box" id="more" hidden><h2>Tu as une autre idée ?</h2><p class="sub">Note ton cadeau ici, pour que personne n'offre la même chose.</p>
       <div class="two"><button id="othBtn">J'offre autre chose</button><button class="ghost" id="addBtn">Ajouter à la liste</button></div>
       <details id="othBox" hidden><summary id="othSum"></summary><ul class="dons" id="othList"></ul></details></section>
@@ -182,7 +182,7 @@ const GIFTS=[
  {id:"n27-coros",star:true,name:"COROS DURA",sub:"Le compteur vélo GPS à recharge solaire, pour suivre mes parcours sur la carte.",price:289,url:"https://coros.com/fr/dura",shop:"COROS",img:"coros.jpg"},
  {id:"n27-leki",name:"Bâtons Leki Ultratrail FX.One",sub:"Mes bâtons de trail, en cagnotte.",pot:true,price:160,img:"leki.jpg",note:"Le modèle dépend de ma taille, donc je les achète moi-même. Participe avec la somme que tu veux."},
  {id:"n27-short",name:"Short Kiprun Run 900 Ultra",sub:"Short de trail gris carbone, taille M.",price:24.99,url:"https://www.decathlon.fr/p/_/R-p-312194?mc=8677751",shop:"Decathlon",img:"short.jpg",full:true},
- {id:"n27-mules",name:"Mules Cacatoès Rio De Janeiro",sub:"Modèle homme, bleu marine, pointure 43.",price:35,url:"https://www.sarenza.com/search?q=cacatoes%20rio%20de%20janeiro%20homme",shop:"Sarenza",img:"mules.jpg"},
+ {id:"n27-mules",name:"Mules Cacatoès Rio De Janeiro",sub:"Modèle homme, bleu marine, pointure 43-44.",price:35,url:"https://www.sarenza.com/search?q=cacatoes%20rio%20de%20janeiro%20homme",shop:"Sarenza",img:"mules.jpg"},
  {id:"n27-couteau",name:"Un beau couteau de cuisine",sub:"Un bon couteau pour cuisiner, au choix.",img:"couteau.svg",note:"Pas de modèle précis : choisis celui qui te plaît, du moment qu'il coupe bien et qu'il est beau."}
 ];
 const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
