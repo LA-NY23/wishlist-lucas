@@ -32,6 +32,14 @@
   "note": "Je les achète moi-même, pour prendre la bonne taille. Participe avec la somme que tu veux."
  },
  {
+  "name": "Pantalon de ski",
+  "sub": "Homme, taille M, budget de 50 €.",
+  "price": 50,
+  "shop": null,
+  "url": null,
+  "note": "Pas de modèle précis : choisis celui qui te plaît, autour de 50 €, en taille M."
+ },
+ {
   "name": "Short Kiprun Run 900 Ultra",
   "sub": "Short de trail gris carbone, taille M.",
   "price": 24.99,
