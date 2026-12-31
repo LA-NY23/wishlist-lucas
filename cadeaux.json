@@ -16,6 +16,22 @@
   "note": "Le modèle dépend de ma taille, donc je les achète moi-même. Participe avec la somme que tu veux."
  },
  {
+  "name": "Skis",
+  "sub": "En cagnotte, pour un budget de 200 €.",
+  "price": 200,
+  "shop": null,
+  "url": null,
+  "note": "Je choisis et j'achète mes skis moi-même. Participe avec la somme que tu veux."
+ },
+ {
+  "name": "Bâtons de ski Leki courbés",
+  "sub": "Mes bâtons de slalom, en cagnotte.",
+  "price": 120,
+  "shop": null,
+  "url": null,
+  "note": "Je les achète moi-même, pour prendre la bonne taille. Participe avec la somme que tu veux."
+ },
+ {
   "name": "Short Kiprun Run 900 Ultra",
   "sub": "Short de trail gris carbone, taille M.",
   "price": 24.99,
@@ -30,13 +46,5 @@
   "shop": "Sarenza",
   "url": "https://www.sarenza.com/search?q=cacatoes%20rio%20de%20janeiro%20homme",
   "note": null
- },
- {
-  "name": "Un beau couteau de cuisine",
-  "sub": "Un bon couteau pour cuisiner, au choix.",
-  "price": null,
-  "shop": null,
-  "url": null,
-  "note": "Pas de modèle précis : choisis celui qui te plaît, du moment qu'il coupe bien et qu'il est beau."
  }
 ]
