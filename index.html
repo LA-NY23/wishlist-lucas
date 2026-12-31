@@ -183,7 +183,7 @@ const GIFTS=[
  {id:"n27-leki",name:"Bâtons Leki Ultratrail FX.One",sub:"Mes bâtons de trail, en cagnotte.",pot:true,price:160,img:"leki.jpg",note:"Le modèle dépend de ma taille, donc je les achète moi-même. Participe avec la somme que tu veux."},
  {id:"n27-lampe",name:"Lampe frontale Petzl Swift RL",sub:"Pour courir en trail la nuit, noir et orange.",price:104.99,url:"https://www.alltricks.fr/F-11917-eclairage/P-3337295-lampe_frontale_petzl_swift_rl_noir_orange",shop:"Alltricks",img:"lampe.jpg"},
  {id:"n27-skis",name:"Skis",sub:"En cagnotte, pour un budget de 200 €.",pot:true,price:200,img:"skis.svg",note:"Je choisis et j'achète mes skis moi-même. Participe avec la somme que tu veux."},
- {id:"n27-batons-ski",name:"Bâtons de ski Leki courbés",sub:"Mes bâtons de slalom, en cagnotte.",pot:true,price:120,img:"batons-ski.svg",note:"Je les achète moi-même, pour prendre la bonne taille. Participe avec la somme que tu veux."},
+ {id:"n27-batons-ski",name:"Bâtons de ski Leki courbés",sub:"Mes bâtons de slalom, en cagnotte.",pot:true,price:120,img:"https://www.la-boutique-du-baton.com/3724-large_default/leki-wcr-gs-3d-bright-red-black-neonyellow.jpg",secours:"batons-ski.svg",note:"Je les achète moi-même, pour prendre la bonne taille. Participe avec la somme que tu veux."},
  {id:"n27-pantalon-ski",name:"Pantalon de ski",sub:"Homme, taille M, budget de 50 €.",price:50,img:"pantalon-ski.svg",note:"Pas de modèle précis : choisis celui qui te plaît, autour de 50 €, en taille M."},
  {id:"n27-short",name:"Short Kiprun Run 900 Ultra",sub:"Short de trail gris carbone, taille M.",price:24.99,url:"https://www.decathlon.fr/p/_/R-p-312194?mc=8677751",shop:"Decathlon",img:"short.jpg",full:true},
  {id:"n27-mules",name:"Mules Cacatoès Rio De Janeiro",sub:"Modèle homme, bleu marine, pointure 43-44.",price:35,url:"https://www.sarenza.com/search?q=cacatoes%20rio%20de%20janeiro%20homme",shop:"Sarenza",img:"mules.jpg"}
@@ -243,7 +243,7 @@ $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;bud=+b.da
 const seen=new Set(),show=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");seen.add(e.target.dataset.id);show.unobserve(e.target)}}),{threshold:.08});
 function card(g){const r=resa[g.id],t=sum(g),full=g.price&&t>=g.price;
  const tag=r?`<span class="tag ok">Pris par ${esc(r.nom)}</span>`:full?`<span class="tag ok">Cagnotte complète</span>`:t>0?`<span class="tag">Cadeau à plusieurs</span>`:"";
- return `<article class="card ${g.star?"star":""} ${seen.has(g.id)?"in":""}" data-id="${esc(g.id)}"><div class="pic">${g.img?`<img src="${esc(g.img)}" alt="" ${g.full?'class="full"':""}>`:""}${tag}${g.fav?`<span class="tag fav">Mon préféré</span>`:""}</div>
+ return `<article class="card ${g.star?"star":""} ${seen.has(g.id)?"in":""}" data-id="${esc(g.id)}"><div class="pic">${g.img?`<img src="${esc(g.img)}" alt="" ${g.full?'class="full"':""} ${g.secours?`referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${esc(g.secours)}'"`:""}>`:""}${tag}${g.fav?`<span class="tag fav">Mon préféré</span>`:""}</div>
  <div class="body"><h2>${esc(g.name)}</h2><p class="sub">${esc(g.sub)}</p>
  ${!r&&(t>0||g.pot)?`<div><div class="bar"><i style="width:${g.price?Math.min(100,t/g.price*100):0}%"></i></div><p class="sub">${esc(eur(t))} réunis${g.price?` sur ${esc(eur(g.price))}`:""}</p></div>`:""}
  <div class="foot"><span class="price">${g.price?esc(eur(g.price)):"Budget libre"}</span><button data-open="${esc(g.id)}" class="${r||full?"ghost":""}">${r||full?"Voir":g.pot||t>0?"Participer":"Offrir ce cadeau"}</button></div></div></article>`}
@@ -253,7 +253,7 @@ function render(){$("list").innerHTML=all().filter(fits).map(card).join("")||`<p
 function sheet(){const g=find(cur);if(!g){$("sheet").close();return}
  const r=resa[g.id],t=sum(g),left=g.price?Math.max(0,Math.ceil(g.price-t)):0,m=mes();let h=`<button class="x" data-x aria-label="Fermer">×</button>`;
  if(done){h+=`<div class="yes"><h3>Merci ${esc(done.nom)} !</h3><p>${done.m?`Ta participation de ${esc(eur(done.m))} est notée.`:"C'est noté, ce cadeau est réservé pour toi."}</p>${!done.m&&g.url?`<a class="btn" href="${esc(g.url)}" target="_blank" rel="noopener">Acheter chez ${esc(g.shop)}</a>`:`<button data-x>Fermer</button>`}</div>`;$("sheetIn").innerHTML=h;return}
- h+=`<div class="top"><div class="mini">${g.img?`<img src="${esc(g.img)}" alt="">`:""}</div><div><h3>${esc(g.name)}</h3><p class="sub">${g.price?esc(eur(g.price)):"Budget libre"}</p></div></div>`;
+ h+=`<div class="top"><div class="mini">${g.img?`<img src="${esc(g.img)}" alt="" ${g.secours?`referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${esc(g.secours)}'"`:""}>`:""}</div><div><h3>${esc(g.name)}</h3><p class="sub">${g.price?esc(eur(g.price)):"Budget libre"}</p></div></div>`;
  if(g.why)h+=`<p class="note"><b>Pourquoi j'en ai envie :</b> ${esc(g.why)}</p>`;
  if(g.note)h+=`<p class="note">${esc(g.note)}</p>`;
  if(r)h+=`<p class="note">${own(r)?"Tu as réservé ce cadeau.":`Ce cadeau est déjà pris par ${esc(r.nom)}. Seule cette personne peut annuler.`}</p>`;
